@@ -1,72 +1,85 @@
 <template>
-  <div class="page">
-    <h2 class="title">登录</h2>
-    <p class="tip">
-      登录后会回到刚才想去的页面（守卫把原地址存在 query.from 里）。
-    </p>
-
-    <p v-if="from" class="from">原始目标地址：{{ from }}</p>
-
-    <button class="btn" @click="login">模拟登录</button>
+  <div class="login">
+    <el-card class="card" shadow="always">
+      <h2 class="title">微商城后台</h2>
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="70px" @submit.prevent>
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="form.username" placeholder="请输入用户名" size="large" :prefix-icon="User" />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="form.password" type="password" placeholder="请输入密码" size="large" show-password :prefix-icon="Lock" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" size="large" class="submit" :loading="loading" @click="onLogin">
+            登录
+          </el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
   </div>
 </template>
 
 <script setup>
+import { ref, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { User, Lock } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
 
-// 守卫记下的原目标地址
-// vue-router 会自动解码 query 里的内容，这里直接用即可
-const from = route.query.from || ''
+const formRef = ref(null)
+const loading = ref(false)
+const form = reactive({
+  username: '',
+  password: ''
+})
 
-function login() {
-  // 存一个假 token，真实项目这里换成后端返回的令牌
-  localStorage.setItem('token', 'x')
-  // 回跳到被拦截的那个地址；没有 from 就回首页
-  router.replace(from || '/')
+const rules = {
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 3, max: 20, message: '长度 3 到 20 个字符', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, message: '密码至少 6 位', trigger: 'blur' }
+  ]
+}
+
+async function onLogin() {
+  try {
+    await formRef.value.validate()
+  } catch {
+    ElMessage.warning('请先修正表单中的错误')
+    return
+  }
+
+  loading.value = true
+  // 假 token
+  localStorage.setItem('token', 'demo-token')
+  const target = route.query.from || '/'
+  router.replace(target)
 }
 </script>
 
 <style scoped>
-.page {
-  max-width: 420px;
-  margin: 60px auto;
-  padding: 32px;
-  background: #fff;
-  border: 1px solid #E3E6EB;
-  border-radius: 12px;
+.login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: #f2f6fa;
+}
+.card {
+  width: 380px;
 }
 .title {
-  margin: 0 0 8px;
-  font-size: 22px;
-  color: #1F2329;
+  margin: 0 0 24px;
+  font-size: 20px;
+  text-align: center;
+  color: #1f2329;
 }
-.tip {
-  margin: 0 0 12px;
-  font-size: 14px;
-  color: #888780;
-  line-height: 1.7;
-}
-.from {
-  margin: 0 0 20px;
-  padding: 8px 10px;
-  font-family: Consolas, monospace;
-  font-size: 13px;
-  color: #185FA5;
-  background: #EEF4FC;
-  border-radius: 6px;
-  word-break: break-all;
-}
-.btn {
-  height: 38px;
-  padding: 0 24px;
-  font-size: 14px;
-  color: #fff;
-  background: #185FA5;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
+.submit {
+  width: 100%;
 }
 </style>

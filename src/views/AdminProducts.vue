@@ -55,7 +55,7 @@
     />
 
     <!-- 新增 / 编辑 共用弹窗 -->
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑商品' : '新增商品'" width="480px" @closed="onDialogClosed">
+    <el-dialog v-model="dialogVisible" :title="dialogTitle" width="480px" @closed="onDialogClosed">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="商品名称" prop="name">
           <el-input v-model="form.name" placeholder="请输入商品名称" />
@@ -81,27 +81,12 @@
 
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { api } from '@/api'
 
 const loading = ref(false)
-const list = ref([
-  { id: 1, name: '机械Key', price: 199, stock: 5, category: 'keyboard' },
-  { id: 2, name: '无线Mouse', price: 99, stock: 12, category: 'mouse' },
-  { id: 3, name: 'USB-C扩展坞', price: 159, stock: 0, category: 'hub' },
-  { id: 4, name: '罗技mouse', price: 159, stock: 20, category: 'mouse' },
-  { id: 5, name: '微软key', price: 159, stock: 0, category: 'keyboard' },
-  { id: 6, name: '机械Key', price: 199, stock: 8, category: 'keyboard' },
-  { id: 7, name: '无线Mouse', price: 99, stock: 12, category: 'mouse' },
-  { id: 8, name: 'USB-C扩展坞', price: 159, stock: 30, category: 'hub' },
-  { id: 9, name: '罗技mouse', price: 159, stock: 0, category: 'mouse' },
-  { id: 10, name: '微软key', price: 159, stock: 3, category: 'keyboard' },
-  { id: 11, name: '机械Key', price: 199, stock: 5, category: 'keyboard' },
-  { id: 12, name: '无线Mouse', price: 99, stock: 0, category: 'mouse' },
-  { id: 13, name: 'USB-C扩展坞', price: 159, stock: 40, category: 'hub' },
-  { id: 14, name: '罗技mouse', price: 159, stock: 20, category: 'mouse' },
-  { id: 15, name: '微软key', price: 159, stock: 9, category: 'keyboard' },
-])
+const list = ref([])
 
 const keyword = ref('')
 const category = ref('')
@@ -110,10 +95,19 @@ const pageSize = ref(5)
 
 // 筛选
 const filtered = computed(() =>
-  list.value.filter(p =>
+  list.value.filter((p) =>
     p.name.includes(keyword.value) &&
     (!category.value || p.category === category.value)
   )
+)
+// 加上监听筛选
+watch([keyword, category], () => {
+  page.value = 1
+})
+
+// dialogTitle（新增）
+const dialogTitle = computed(() =>
+  isEdit.value ? '编辑商品' : '新增商品'
 )
 
 // 分页截取
@@ -126,7 +120,7 @@ const paged = computed(() => {
 const dialogVisible = ref(false)
 const isEdit = ref(false)
 const formRef = ref(null)
-const form = reactive({ id: null, name: '', category: '', price: 0 })
+const form = reactive({ id: null, name: '', category: '', price: 0, stock: 0, img: '' })
 
 // 表单校验规则
 const rules = {
@@ -151,10 +145,7 @@ function onPageChange() {
 
 function openAdd() {
   isEdit.value = false
-  form.id = null
-  form.name = ''
-  form.category = ''
-  form.price = 0
+  Object.assign(form, { id: null, name: '', category: '', price: 0, stock: 0, img: '' })
   dialogVisible.value = true
 }
 
@@ -176,16 +167,16 @@ async function onSubmit() {
     return
   }
 
-  if (isEdit.value) {
-    const target = list.value.find(p => p.id === form.id)
-    Object.assign(target, form)
-    ElMessage.success('保存成功')
-  } else {
-    list.value.unshift({ ...form, id: list.value.length + 1 })
-    ElMessage.success('新增成功')
+  try {
+    await api.saveProduct({ ...form })
+    ElMessage.success(isEdit.value ? '保存成功' : '新增成功')
+  } catch (e) {
+    ElMessage.error('保存失败：' + e.message)
+    return
   }
+
   dialogVisible.value = false
-  load()
+  await load()
 }
 
 async function askDelete(row) {
@@ -197,22 +188,44 @@ async function askDelete(row) {
         type: 'warning',
         confirmButtonText: '确定删除',
         cancelButtonText: '再想想',
+        
       }
     )
-    list.value = list.value.filter(p => p.id !== row.id)
-    ElMessage.success('删除成功')
-    load()
   } catch {
     return
   }
+
+  try {
+    await api.deleteProduct(row.id)
+    ElMessage.success('删除成功')
+  } catch (e) {
+    ElMessage.error('删除失败：' + e.message)
+    return
+  }
+
+  await load()
 }
 
-function load() {
+async function load() {
   loading.value = true
-  setTimeout(() => {
+  try {
+    list.value = await api.getProducts()
+  } catch (e) {
+    ElMessage.error('加载失败：' + e.message)
+  } finally {
     loading.value = false
-  }, 300)
+  }
+
+  // 自动修正页码，防止删完空白页
+  const maxPage = Math.max(1, Math.ceil(list.value.length / pageSize.value))
+  if (page.value > maxPage) {
+    page.value = maxPage
+  }
 }
+
+onMounted(() => {
+  load()
+})
 </script>
 
 <style scoped>
