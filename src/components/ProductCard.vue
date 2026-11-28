@@ -1,14 +1,18 @@
 <script setup>
 const props = defineProps({
   goods: { type: Object, required: true },
-  // 修改加上selected
-  selected: { type: Boolean, default: false }
+  selected: { type: Boolean, default: false },
+  // 新增：PPT 的 compact
+  compact: { type: Boolean, default: false }
 })
+
+// 新增：抛出 add 事件
+const emit = defineEmits(['add'])
 </script>
 
 <!-- 第七周案例三：局部自定义指令 v-focus -->
 <template>
-  <div class="product-card" :class="{active: selected}">
+  <div class="product-card" :class="{active: selected, compact }">
     <!-- cover 具名插槽：图片区域，给默认图片 -->
     <slot name="cover">
       <img :src="goods.img" :alt="goods.name" width="200px" height="200px" />
@@ -21,10 +25,14 @@ const props = defineProps({
 
     <p class="price">¥{{ goods.price }}</p>
 
-    <!-- 默认插槽：底部区域 -->
-    <slot>
-      <span>{{ goods.stock > 0 ? '现货' : '缺货' }}</span>
-    </slot>
+    <!-- 新增：加入购物车按钮 -->
+    <button
+      class="add-btn"
+      :disabled="goods.stock <= 0"
+      @click.stop="emit('add', goods)"
+    >
+      {{ goods.stock > 0 ? '加入购物车' : '暂时缺货' }}
+    </button>
   </div>
 </template>
 
@@ -73,5 +81,29 @@ const props = defineProps({
 /* 新增选中蓝色边框 */
 .product-card.active {
   border: 2px solid #409eff;
+}
+/* 紧凑模式 */
+.product-card.compact {
+  padding: 12px;
+}
+
+.add-btn {
+  width: 100%;
+  height: 36px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #fff;
+  background: #185FA5;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.add-btn:hover {
+  background: #0C447C;
+}
+/* 缺货禁用样式，PPT 新增 */
+.add-btn:disabled {
+  background: #B8C4D2;
+  cursor: not-allowed;
 }
 </style>

@@ -13,7 +13,7 @@
   </nav>
   <router-view />
 
-  <!-- 新加的Element Plus测试区域 -->
+  <!-- 新加的Element Plus测试区域
 <div class="page" style="padding:20px;">
   <h2>第9周 · 第一个组件</h2>
   <el-button>默认按钮</el-button>
@@ -28,7 +28,7 @@
     <el-option label="键盘" value="keyboard"/>
     <el-option label="鼠标" value="mouse"/>
   </el-select>
-</div>
+</div> -->
 </template>
 
 <script setup>

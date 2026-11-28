@@ -1,63 +1,92 @@
 <template>
   <div>
-<SearchBar
-  v-model:keyword="query"
-  v-model:category="category"
-  v-model:price-max="priceMax"
-  v-model:desc="desc"
-  :categories="categories"
-  :cart-count="cartCount"
-  @search="onSearch"
-  @reset="onReset"
-/>
-<!-- 第七周案例三：局部自定义指令 v-focus -->
- <!-- 视图切换按钮，用来切换网格/列表 -->
-    <div class="view-switch">
-      <button @click="viewType = ProductGrid">网格视图</button>
-      <button @click="viewType = ProductRow">列表视图</button>
+    <!-- 加载态：骨架屏，和PPT一致 -->
+    <div v-if="loading" class="skeleton">
+      <div class="bar"></div>
+      <div class="bar short"></div>
+      <div class="hint">加载中……</div>
     </div>
 
-  <p v-show="query">共 {{ sorted.length }} 件商品</p>
+    <!-- 错误态 -->
+    <div v-else-if="errorMsg" class="error">
+      <el-alert :title="errorMsg" type="error" show-icon :closable="false" />
+      <el-button type="primary" class="retry" @click="load">重试</el-button>
+    </div>
 
- <!-- KeepAlive 包裹动态组件，缓存状态验收项 -->
-<KeepAlive>
-  <component
-    :is="viewType"
-    :list="sorted"
-    :selected-id="selectedId"
-    @select="selectedId = $event"
-    :go-detail="goDetail"
-    :go-detail-props="goDetailProps"
-  >
-  </component>
-</KeepAlive>
+    <!-- 成功：原来你全部的代码原样放这里！ -->
+    <div v-else>
+      <SearchBar
+        v-model:keyword="query"
+        v-model:category="category"
+        v-model:price-max="priceMax"
+        v-model:desc="desc"
+        :categories="categories"
+        :cart-count="cartCount"
+        @search="onSearch"
+        @reset="onReset"
+      />
+      <!-- 第七周案例三：局部自定义指令 v-focus -->
+      <!-- 视图切换按钮，用来切换网格/列表 -->
+      <div class="view-switch">
+        <button @click="viewType = ProductGrid">网格视图</button>
+        <button @click="viewType = ProductRow">列表视图</button>
+      </div>
 
-  <p v-if="sorted.length === 0">没有找到相关产品</p>
+      <p v-show="query">共 {{ sorted.length }} 件商品</p>
+      
+      <!-- KeepAlive 包裹动态组件，缓存状态验收项 -->
+      <KeepAlive>
+        <component
+          :is="viewType"
+          :list="sorted"
+          :selected-id="selectedId"
+          @select="selectedId = $event"
+          @go-detail="goDetail"
+          @go-detail-props="goDetailProps"
+        />
+      </KeepAlive>
+
+      <p v-if="sorted.length === 0">没有找到相关产品</p>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import ProductCard from '@/components/ProductCard.vue'
 import { useProductFilter } from '@/composables/useProductFilter'
 import SearchBar from '@/components/SearchBar.vue'
-// 导入两个新视图组件
 import ProductGrid from '@/components/ProductGrid.vue'
 import ProductRow from '@/components/ProductRow.vue'
 import { useRouter } from 'vue-router'
+import { api } from '@/api'
 
 const router = useRouter()
 const cartCount = ref(0)
 
-// PPT里带category的商品原始数据
-const products = ref([
-  { id: 1, name: '机械 Key', price: 199, stock: 5, category: 'keyboard', img: '/img/keyboard.png' },
-  { id: 2, name: '无线 Mouse', price: 99, stock: 12, category: 'mouse', img: '/img/mouse.png' },
-  { id: 3, name: 'USB-C 扩展坞', price: 159, stock: 0, category: 'hub', img: '/img/hub.png' },
-  { id: 4, name: '罗技 mouse', price: 159, stock: 20, category: 'mouse', img: '/img/hub.jpg' },
-  { id: 5, name: '微软 key', price: 159, stock: 0, category: 'keyboard', img: '/img/keyboard.png' },
-  { id: 6, name: 'Type C Mouse', price: 159, stock: 30, category: 'mouse', img: '/img/type-c mouse.jpg' },
-])
+// 数据源：不再写死，等待接口赋值
+const products = ref([])
+
+// ========= 新增：三态 =========
+const loading = ref(false)
+const errorMsg = ref('')
+
+async function load() {
+  loading.value = true
+  errorMsg.value = ""
+  try {
+    products.value = await api.getProducts()
+  } catch (e) {
+    errorMsg.value = '商品加载失败：' + (e.message || '未知错误') +
+      '（请确认 pnpm mock 已启动、Vite 代理已配置）'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  load()
+})
 
 // 解构拿到所有状态
 const { query, search, category, priceMax, desc, categories, sorted, doSearch } = useProductFilter(products)
@@ -103,16 +132,40 @@ function goDetailProps(goods) {
 }
 
 </script>
-
 <style scoped>
 .product-list {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap:16px;
+  gap: 16px;
 }
 .view-switch {
-  margin: 12px 0;
+  margin: 12px;
   gap: 8px;
   display: flex;
+}
+
+/* 新增：骨架屏 + 错误 */
+.skeleton {
+  padding: 24px 0;
+}
+.bar {
+  height: 18px;
+  margin-bottom: 12px;
+  background: #F2F3F5;
+  border-radius: 6px;
+}
+.bar.short {
+  width: 40%;
+}
+.hint {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #888780;
+}
+.error {
+  padding: 24px 0;
+}
+.retry {
+  margin-top: 16px;
 }
 </style>
