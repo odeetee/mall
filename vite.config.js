@@ -13,13 +13,15 @@ export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
-// 下面两个插件是新加的
+    // ★ 第 10 周案例 3 修正：加上 directives: true， 
+    // AdminProducts.vue 里的 v-loading 指令才会生效。 
+    // （第 09 周案例 1 的「常见问题速查」里已经记过这个坑）
     AutoImport({
-      resolvers: [ElementPlusResolver()],
+      resolvers: [ElementPlusResolver({ directives: true })]
     }),
     Components({
-      resolvers: [ElementPlusResolver()],
-    }),
+      resolvers: [ElementPlusResolver({ directives: true })]
+    })
   ],
   resolve: {
     alias: {
@@ -30,7 +32,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:3000',
+        target: 'http://localhost:3000',
         rewrite: (path) => path.replace(/^\/api/, ''),
         changeOrigin: true
       }

@@ -1,4 +1,5 @@
 import * as product from "./product";
+import * as auth from './auth';
 // ============================================================ 
 // 第 09 周留下的契约：页面只认 api.getProduct / getProducts / 
 // saveProduct / deleteProduct 这四个方法。 
@@ -42,4 +43,8 @@ export const api = {
   deleteProduct(id) {
     return product.deleteProduct(id);
   },
+
+   // ===== 案例 3 新增这两行 =====
+  login: auth.login,
+  logout: auth.logout,
 };

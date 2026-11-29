@@ -1,24 +1,142 @@
 {
   "products": [
-    {"id":1,"name":"机械 Key","price":199,"stock":5,"category":"keyboard","img":"/img/keyboard.png"},
-    {"id":2,"name":"无线 Mouse","price":99,"stock":12,"category":"mouse","img":"/img/mouse.png"},
-    {"id":3,"name":"USB-C 扩展坞","price":159,"stock":0,"category":"hub","img":"/img/hub.png"},
-    {"id":4,"name":"罗技 mouse","price":159,"stock":20,"category":"mouse","img":"/img/mouse.png"},
-    {"id":5,"name":"微软 key","price":159,"stock":0,"category":"keyboard","img":"/img/keyboard.png"},
-    {"id":6,"name":"机械 Key","price":199,"stock":5,"category":"keyboard","img":"/img/keyboard.png"},
-    {"id":7,"name":"无线 Mouse","price":99,"stock":12,"category":"mouse","img":"/img/mouse.png"},
-    {"id":8,"name":"USB-C 扩展坞","price":159,"stock":0,"category":"hub","img":"/img/hub.png"},
-    {"id":9,"name":"罗技 mouse","price":159,"stock":20,"category":"mouse","img":"/img/mouse.png"},
-    {"id":10,"name":"微软 key","price":159,"stock":3,"category":"keyboard","img":"/img/keyboard.png"},
-    {"id":11,"name":"机械 Key","price":199,"stock":5,"category":"keyboard","img":"/img/keyboard.png"},
-    {"id":12,"name":"无线 Mouse","price":99,"stock":12,"category":"mouse","img":"/img/mouse.png"},
-    {"id":13,"name":"USB-C 扩展坞","price":159,"stock":0,"category":"hub","img":"/img/hub.png"},
-    {"id":14,"name":"罗技 mouse","price":159,"stock":20,"category":"mouse","img":"/img/mouse.png"},
-    {"id":15,"name":"微软 key","price":159,"stock":0,"category":"keyboard","img":"/img/keyboard.png"}
+    {
+      "id": "1",
+      "name": "机械 Key",
+      "price": 199,
+      "stock": 5,
+      "category": "keyboard",
+      "img": "/img/keyboard.png"
+    },
+    {
+      "id": "2",
+      "name": "无线 Mouse",
+      "price": 99,
+      "stock": 12,
+      "category": "mouse",
+      "img": "/img/mouse.png"
+    },
+    {
+      "id": "3",
+      "name": "USB-C 扩展坞",
+      "price": 159,
+      "stock": 0,
+      "category": "hub",
+      "img": "/img/hub.png"
+    },
+    {
+      "id": "4",
+      "name": "罗技 mouse",
+      "price": 159,
+      "stock": 20,
+      "category": "mouse",
+      "img": "/img/mouse.png"
+    },
+    {
+      "id": "5",
+      "name": "微软 key",
+      "price": 159,
+      "stock": 0,
+      "category": "keyboard",
+      "img": "/img/keyboard.png"
+    },
+    {
+      "id": "6",
+      "name": "机械 Key",
+      "price": 199,
+      "stock": 5,
+      "category": "keyboard",
+      "img": "/img/keyboard.png"
+    },
+    {
+      "id": "7",
+      "name": "无线 Mouse",
+      "price": 99,
+      "stock": 12,
+      "category": "mouse",
+      "img": "/img/mouse.png"
+    },
+    {
+      "id": "8",
+      "name": "USB-C 扩展坞",
+      "price": 159,
+      "stock": 0,
+      "category": "hub",
+      "img": "/img/hub.png"
+    },
+    {
+      "id": "9",
+      "name": "罗技 mouse",
+      "price": 159,
+      "stock": 20,
+      "category": "mouse",
+      "img": "/img/mouse.png"
+    },
+    {
+      "id": "10",
+      "name": "微软 key",
+      "price": 159,
+      "stock": 3,
+      "category": "keyboard",
+      "img": "/img/keyboard.png"
+    },
+    {
+      "id": "11",
+      "name": "机械 Key",
+      "price": 199,
+      "stock": 5,
+      "category": "keyboard",
+      "img": "/img/keyboard.png"
+    },
+    {
+      "id": "12",
+      "name": "无线 Mouse",
+      "price": 99,
+      "stock": 12,
+      "category": "mouse",
+      "img": "/img/mouse.png"
+    },
+    {
+      "id": "13",
+      "name": "USB-C 扩展坞",
+      "price": 159,
+      "stock": 0,
+      "category": "hub",
+      "img": "/img/hub.png"
+    },
+    {
+      "id": "14",
+      "name": "罗技 mouse",
+      "price": 159,
+      "stock": 20,
+      "category": "mouse",
+      "img": "/img/mouse.png"
+    },
+    {
+      "id": "15",
+      "name": "微软 key",
+      "price": 159,
+      "stock": 0,
+      "category": "keyboard",
+      "img": "/img/keyboard.png"
+    }
   ],
   "users": [
-    {"id":1,"username":"admin","password":"123456","role":"admin","nickname":"管理员"},
-    {"id":2,"username":"teacher","password":"123456","role":"staff","nickname":"任课教师"}
+    {
+      "id": "1",
+      "username": "admin",
+      "password": "123456",
+      "role": "admin",
+      "nickname": "管理员"
+    },
+    {
+      "id": "2",
+      "username": "teacher",
+      "password": "123456",
+      "role": "staff",
+      "nickname": "任课教师"
+    }
   ],
-  "orders": []
+  "orders": [],
+  "$schema": "./node_modules/json-server/schema.json"
 }

@@ -15,6 +15,7 @@
           </el-button>
         </el-form-item>
       </el-form>
+      <p class="hint">演示账号：admin / 123456（来自 db.json 的 users 表）</p>
     </el-card>
   </div>
 </template>
@@ -24,6 +25,7 @@ import { ref, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Lock } from '@element-plus/icons-vue'
+import { api } from '@/api'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,6 +49,7 @@ const rules = {
 }
 
 async function onLogin() {
+  // 1. 表单校验
   try {
     await formRef.value.validate()
   } catch {
@@ -55,10 +58,29 @@ async function onLogin() {
   }
 
   loading.value = true
-  // 假 token
-  localStorage.setItem('token', 'demo-token')
-  const target = route.query.from || '/'
-  router.replace(target)
+  try {
+    // 调用我们刚才写好的登录接口
+    const data = await api.login({
+      username: form.username,
+      password: form.password,
+    })
+
+    // 存真正拿到的 token
+    localStorage.setItem('token', data.token)
+    ElMessage.success(`欢迎回来，${data.nickname}`)
+
+    // 跳转：从哪来就回哪去，默认到首页
+    const target = route.query.from || '/'
+    router.replace(target)
+  } catch (e) {
+    // 捕获账号密码错误这类业务报错
+    if (!e.response) {
+      ElMessage.error('登录失败：' + e.message)
+    }
+  } finally {
+    // 无论成功失败，关闭加载
+    loading.value = false
+  }
 }
 </script>
 
@@ -81,5 +103,11 @@ async function onLogin() {
 }
 .submit {
   width: 100%;
+}
+.hint {
+  margin: 12px 0;
+  font-size: 12px;
+  text-align: center;
+  color: #888780;
 }
 </style>

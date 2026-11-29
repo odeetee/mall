@@ -36,6 +36,7 @@
 
 <script setup>
 import { useRouter } from 'vue-router'
+import { api } from '@/api'
 // 新增：导入三个图标
 import { Goods, List, User } from '@element-plus/icons-vue'
 
@@ -43,7 +44,7 @@ const router = useRouter()
 // 退出：清掉token 再改道回登录页
 // 键名必须和守卫里的 localStorage.getItem('token') 完全一致
 function logout() {
-  localStorage.removeItem('token')
+  api.logout()
   router.replace('/login')
 }
 </script>
@@ -78,5 +79,10 @@ function logout() {
 .main {
   padding: 24px;
   background: #fff;
+}
+/* 新加在这里 */
+:deep(.el-menu-item:hover) {
+  background-color: #10b981;
+  color: #ffffff;
 }
 </style>
