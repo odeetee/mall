@@ -1,49 +1,95 @@
 <template>
   <div class="page">
-    <h2 class="title">购物车（Store 最小验证页）</h2>
-    <p class="tip">
-      本案例只做一件事：验证 store 读写正常、响应式生效、刷新不丢数据。
-      完整购物车页面在案例 2 实现。
-    </p>
+    <h2 class="title">购物车</h2>
 
-    <el-button type="primary" @click="addDemo">加入一件演示商品</el-button>
-    <el-button @click="cart.clear()">清空</el-button>
+    <!-- 空态 -->
+    <div v-if="isEmpty" class="empty">
+      <el-empty description="购物车还是空的">
+        <router-link to="/products">
+          <el-button type="primary">去逛逛商品</el-button>
+        </router-link>
+      </el-empty>
+    </div>
 
-    <p class="stat">
-      件数：{{ totalCount }} · 合计：¥{{ totalPrice }} · 是否为空：{{ isEmpty }}
-    </p>
+    <template v-else>
+      <el-table :data="items" border>
+        <el-table-column label="商品" min-width="220">
+          <template #default="{ row }">
+            <div class="goods">
+              <img :src="row.img" :alt="row.name" class="thumb" />
+              <span>{{ row.name }}</span>
+            </div>
+          </template>
+        </el-table-column>
 
-    <ul class="list">
-      <li v-for="it in items" :key="it.id">
-        {{ it.name }} × {{ it.count }} = ¥{{ it.count * it.price }}
-      </li>
-    </ul>
+        <el-table-column label="单价" width="110">
+          <template #default="{ row }">
+            <span>¥{{ row.price }}</span>
+          </template>
+        </el-table-column>
 
-    <p class="tip">
-      按 F5 刷新页面，上面的数字应该还在——这就是 persist 生效的证据。
-      再打开 F12 → Application → Local Storage，能看到名为 cart 的键。
-    </p>
+        <el-table-column label="数量" width="190">
+          <template #default="{ row }">
+            <el-input-number
+              :model-value="row.count"
+              :min="1"
+              :max="Math.max(1, row.stock || 99)"
+              size="small"
+              @change="(v) => cart.setCount(row.id, v)"
+            />
+          </template>
+        </el-table-column>
+
+        <el-table-column label="小计" width="120">
+          <template #default="{ row }">
+            <span class="price">¥{{ row.count * row.price }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="操作" width="100">
+          <template #default="{ row }">
+            <el-button size="small" type="danger" @click="cart.remove(row.id)">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <div class="summary">
+        <span>共 {{ totalCount }} 件商品</span>
+        <span class="total">合计：<b>¥{{ totalPrice }}</b></span>
+        <el-button type="primary" @click="checkout">去结算</el-button>
+        <el-button @click="askClear">清空购物车</el-button>
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup>
 import { storeToRefs } from 'pinia'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { useCartStore } from '@/stores/cart'
 
 const cart = useCartStore()
-
-// 重点：用 storeToRefs 解构，保持响应式
-// 直接解构会拿到快照，页面不会自动更新
 const { items, totalCount, totalPrice, isEmpty } = storeToRefs(cart)
 
-function addDemo() {
-  cart.add({
-    id: 1,
-    name: '机械 Key',
-    price: 199,
-    stock: 5,
-    img: '/img/keyboard.png',
-  })
+async function askClear() {
+  try {
+    await ElMessageBox.confirm('确定清空购物车吗？', '清空确认', {
+      type: 'warning',
+      confirmButtonText: '确定清空',
+      cancelButtonText: '再想想'
+    })
+    cart.clear()
+    ElMessage.success('购物车已清空')
+  } catch {
+    return // 点再想想直接退出
+  }
+}
+
+function checkout() {
+  // 本周只打通数据流，订单后面再写
+  ElMessage.info(`订单功能第 12 周接入，当前合计 ¥${totalPrice.value}`)
 }
 </script>
 
@@ -52,29 +98,42 @@ function addDemo() {
   padding: 20px;
 }
 .title {
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   font-size: 22px;
-  color: #1f2329;
+  color: #1F2329;
 }
-.tip {
-  margin: 12px 0 16px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: #888780;
+.goods {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.stat {
-  margin: 20px 0;
-  padding: 14px 16px;
-  font-size: 16px;
+.thumb {
+  width: 48px;
+  height: 36px;
+  object-fit: cover;
+  background: #F7F8FA;
+  border-radius: 6px;
+}
+.price {
+  color: #C8442B;
   font-weight: 700;
-  color: #185fa5;
-  background: #eef4fc;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 20px;
+  padding: 16px 20px;
+  font-size: 15px;
+  color: #1F2329;
+  background: #F7F8FA;
   border-radius: 8px;
 }
-.list {
-  padding-left: 20px;
-  font-size: 14px;
-  line-height: 1.9;
-  color: #1f2329;
+.total {
+  margin-right: auto;
+}
+.total b {
+  font-size: 20px;
+  color: #C8442B;
 }
 </style>

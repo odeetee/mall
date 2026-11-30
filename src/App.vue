@@ -4,8 +4,12 @@
     &nbsp;&nbsp;
     <router-link to="/list">商品列表</router-link>
     &nbsp;&nbsp;
-    <router-link to="/cart">购物车</router-link>
-    &nbsp;&nbsp;
+    <!-- 购物车这里套上 badge，和PPT一致 -->
+    <router-link to="/cart" class="cart-link">
+      购物车
+      <el-badge v-if="totalCount > 0" :value="totalCount" :max="99" class="badge" />
+    </router-link>
+    &nbsp;&nbsp;&nbsp;
     <!-- 新增：后台入口，没登录会被守卫拦截 -->
     <router-link to="/admin/products">后台</router-link>
     &nbsp;&nbsp;
@@ -32,8 +36,13 @@
 </template>
 
 <script setup>
+import { storeToRefs } from 'pinia'
+import { useCartStore } from '@/stores/cart'
+
+const cart = useCartStore()
+const { totalCount } = storeToRefs(cart)
 // 不用 import！插件自动导入
-ElMessage.success('测试弹窗，ElMessage自动导入成功！')
+ElMessage.success('ElMessage自动导入成功！')
 </script>
 
 <style scoped>
@@ -55,5 +64,13 @@ nav a {
 nav a.router-link-active {
   color: #185FA5;
   font-weight: bold;
+}
+.cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge {
+  margin-top: -2px;
 }
 </style>

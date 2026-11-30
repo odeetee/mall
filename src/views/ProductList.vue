@@ -1,5 +1,16 @@
 <template>
-  <div>
+  <div class="page">
+    <!-- 挪到最外面，全程都显示 -->
+    <SearchBar
+      v-model:keyword="query"
+      v-model:category="category"
+      v-model:price-max="priceMax"
+      v-model:desc="desc"
+      :categories="categories"
+      :cart-count="cartCount"
+      @search="onSearch"
+      @reset="onReset"
+    />
     <!-- 加载态：骨架屏，和PPT一致 -->
     <div v-if="loading" class="skeleton">
       <div class="bar"></div>
@@ -15,16 +26,6 @@
 
     <!-- 成功：原来你全部的代码原样放这里！ -->
     <div v-else>
-      <SearchBar
-        v-model:keyword="query"
-        v-model:category="category"
-        v-model:price-max="priceMax"
-        v-model:desc="desc"
-        :categories="categories"
-        :cart-count="cartCount"
-        @search="onSearch"
-        @reset="onReset"
-      />
       <!-- 第七周案例三：局部自定义指令 v-focus -->
       <!-- 视图切换按钮，用来切换网格/列表 -->
       <div class="view-switch">
@@ -32,7 +33,7 @@
         <button @click="viewType = ProductRow">列表视图</button>
       </div>
 
-      <p v-show="query">共 {{ sorted.length }} 件商品</p>
+      <p class="tip" v-show="query">共 {{ sorted.length }} 件商品 · 数据来自 json-server · 点击卡片进入详情页</p>
       
       <!-- KeepAlive 包裹动态组件，缓存状态验收项 -->
       <KeepAlive>
@@ -43,10 +44,11 @@
           @select="selectedId = $event"
           @go-detail="goDetail"
           @go-detail-props="goDetailProps"
+          @add="addToCart"
         />
       </KeepAlive>
 
-      <p v-if="sorted.length === 0">没有找到相关产品</p>
+      <el-empty v-if="sorted.length === 0" description="没有找到相关产品" />
     </div>
   </div>
 </template>
@@ -60,10 +62,15 @@ import ProductGrid from '@/components/ProductGrid.vue'
 import ProductRow from '@/components/ProductRow.vue'
 import { useRouter } from 'vue-router'
 import { api } from '@/api'
+// 顶部import追加
+import { storeToRefs } from 'pinia'
+import { ElMessage } from 'element-plus'
+import { useCartStore } from '@/stores/cart'
 
 const router = useRouter()
-const cartCount = ref(0)
-
+// 拿到pinia的购物车
+const cart = useCartStore()
+const { totalCount: cartCount } = storeToRefs(cart)
 // 数据源：不再写死，等待接口赋值
 const products = ref([])
 
@@ -118,8 +125,9 @@ function onReset() {
   desc.value = false
   localStorage.removeItem('kw')
 }
-function addToCart() {
-  cartCount.value++
+function addToCart(goods) {
+  cart.add(goods)
+  ElMessage.success(`已加入 ${goods.name}`)
 }
 
 // 写法1：编程式，拼路径，跳到 useRoute 版本详情
@@ -133,6 +141,23 @@ function goDetailProps(goods) {
 
 </script>
 <style scoped>
+.page {
+  padding: 20px;
+}
+.tip {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #888780;
+}
+.alt {
+  color: #888780;
+  font-size: 13px;
+}
+.link {
+  display: inline-block;
+  margin-top: 16px;
+  margin-right: 16px;
+}
 .product-list {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

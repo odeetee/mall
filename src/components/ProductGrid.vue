@@ -1,7 +1,8 @@
 <template>
-  <div class="product-list">
+  <div class="grid">
     <!-- 外层div，循环在这里，绑定跳转 -->
     <div
+      class="cell"
       v-for="p in list"
       :key="p.id"
       @click="goDetail(p)"
@@ -11,6 +12,7 @@
         :goods="p"
         :selected="selectedId === p.id"
         @click="$emit('select', p.id)"
+        @add="$emit('add', p)"
       >
         <template #cover>
           <img :src="p.img" alt="p.name" width="200" height="200" />
@@ -22,10 +24,10 @@
         props版详情
       </router-link>
 
-      <!-- 新增：写法3 按钮跳转，@click.stop 一定要带上 -->
+      <!-- 新增：写法3 按钮跳转，@click.stop 一定要带上
       <button @click.stop="goDetailProps(p)">
         push跳props版
-      </button>
+      </button> -->
     </div>
   </div>
 </template>
@@ -65,9 +67,14 @@ const goDetailProps = (p) => {
 </script>
 
 <style scoped>
-.product-list {
+.grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 </style>
