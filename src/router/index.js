@@ -14,6 +14,9 @@ import AdminOrders from '@/views/AdminOrders.vue'
 
 // === 第九周案例2新增导入
 import AdminUser from '@/views/AdminUser.vue'
+// === 第十一周案例3新增导入
+import { pinia } from "@/stores";
+import { useUserStore } from "@/stores/user";
 
 if (!location.hash && location.pathname !== '/' 
 && !/\.html?$/.test(location.pathname)) { 
@@ -87,17 +90,18 @@ const router = createRouter({
 })
 // ========== 全局前置守卫 ==========
 router.beforeEach((to) => {
-  const token = localStorage.getItem('token')
+  // 拿到 userStore，手动传入 pinia 实例
+  const user = useUserStore(pinia)
 
-  // 登录页guest直接放行，防止死循环
+  // 1. guest 页面直接放行，防止死循环
   if (to.meta.guest) return true
 
-  // 需要登录并且没有token → 跳登录，带上from
-  if (to.meta.requiresAuth && !token) {
-    return { path: '/login', query: { from: to.fullPath } }
+  // 2. 需要登录，并且当前未登录 → 跳登录页
+  if (to.meta.requiresAuth && !user.isLogin) {
+    return { path: "/login", query: { from: to.fullPath } }
   }
 
-  // 其余全部放行
+  // 3. 其他页面放行
   return true
 })
 

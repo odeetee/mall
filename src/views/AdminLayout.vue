@@ -40,11 +40,16 @@ import { api } from '@/api'
 // 新增：导入三个图标
 import { Goods, List, User } from '@element-plus/icons-vue'
 
+import { useUserStore } from '@/stores/user'
+
 const router = useRouter()
+const user = useUserStore()
 // 退出：清掉token 再改道回登录页
 // 键名必须和守卫里的 localStorage.getItem('token') 完全一致
 function logout() {
-  api.logout()
+  // ★ 第 11 周改动：退出也走 store，
+  // 守卫下一跳就会看到 isLogin === false，不会再放行进后台
+  user.logout()
   router.replace('/login')
 }
 </script>

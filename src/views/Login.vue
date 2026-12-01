@@ -27,8 +27,11 @@ import { ElMessage } from 'element-plus'
 import { User, Lock } from '@element-plus/icons-vue'
 import { api } from '@/api'
 
+import { useUserStore } from '@/stores/user'
+
 const route = useRoute()
 const router = useRouter()
+const user = useUserStore()
 
 const formRef = ref(null)
 const loading = ref(false)
@@ -59,14 +62,13 @@ async function onLogin() {
 
   loading.value = true
   try {
-    // 调用我们刚才写好的登录接口
-    const data = await api.login({
+    // ★ 第 11 周改动：页面不再碰 localStorage、不直接调 api.login， 
+    // 一切交给 store 的 action。页面只负责「触发」和「反馈」。 
+    const data = await user.login({
       username: form.username,
       password: form.password,
     })
 
-    // 存真正拿到的 token
-    localStorage.setItem('token', data.token)
     ElMessage.success(`欢迎回来，${data.nickname}`)
 
     // 跳转：从哪来就回哪去，默认到首页
