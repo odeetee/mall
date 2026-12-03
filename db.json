@@ -6,7 +6,7 @@
       "price": 199,
       "stock": 5,
       "category": "keyboard",
-      "img": "/img/keyboard.png"
+      "img": "/img/kb.png"
     },
     {
       "id": "2",
@@ -14,7 +14,7 @@
       "price": 99,
       "stock": 12,
       "category": "mouse",
-      "img": "/img/mouse.png"
+      "img": "/img/mouse1.png"
     },
     {
       "id": "3",
@@ -30,7 +30,7 @@
       "price": 159,
       "stock": 20,
       "category": "mouse",
-      "img": "/img/mouse.png"
+      "img": "/img/mouse2.jpg"
     },
     {
       "id": "5",
@@ -38,7 +38,7 @@
       "price": 159,
       "stock": 0,
       "category": "keyboard",
-      "img": "/img/keyboard.png"
+      "img": "/img/kb2.jpg"
     },
     {
       "id": "6",
@@ -46,7 +46,7 @@
       "price": 199,
       "stock": 5,
       "category": "keyboard",
-      "img": "/img/keyboard.png"
+      "img": "/img/kb.png"
     },
     {
       "id": "7",
@@ -54,7 +54,7 @@
       "price": 99,
       "stock": 12,
       "category": "mouse",
-      "img": "/img/mouse.png"
+      "img": "/img/mouse1.png"
     },
     {
       "id": "8",
@@ -70,7 +70,7 @@
       "price": 159,
       "stock": 20,
       "category": "mouse",
-      "img": "/img/mouse.png"
+      "img": "/img/mouse2.jpg"
     },
     {
       "id": "10",
@@ -78,7 +78,7 @@
       "price": 159,
       "stock": 3,
       "category": "keyboard",
-      "img": "/img/keyboard.png"
+      "img": "/img/kb2.jpg"
     },
     {
       "id": "11",
@@ -86,7 +86,7 @@
       "price": 199,
       "stock": 5,
       "category": "keyboard",
-      "img": "/img/keyboard.png"
+      "img": "/img/kb.png"
     },
     {
       "id": "12",
@@ -94,7 +94,7 @@
       "price": 99,
       "stock": 12,
       "category": "mouse",
-      "img": "/img/mouse.png"
+      "img": "/img/mouse1.png"
     },
     {
       "id": "13",
@@ -110,7 +110,7 @@
       "price": 159,
       "stock": 20,
       "category": "mouse",
-      "img": "/img/mouse.png"
+      "img": "/img/mouse2.jpg"
     },
     {
       "id": "15",
@@ -118,7 +118,7 @@
       "price": 159,
       "stock": 0,
       "category": "keyboard",
-      "img": "/img/keyboard.png"
+      "img": "/img/kb2.jpg"
     }
   ],
   "users": [

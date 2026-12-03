@@ -40,6 +40,11 @@ const routes = [
       name: 'cart',
       component: Cart
     },
+    {
+      path: '/db-products',
+      name: 'dbProducts',
+      component: () => import('@/views/DbProducts.vue')
+    },
        // 新增详情页与404页面路由！
     //useRoute：耦合路由，组件脱离路由就不能单独用
     {

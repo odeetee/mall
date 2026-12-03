@@ -30,12 +30,24 @@ export default defineConfig({
   },
  // ✅ 新增代理配置
   server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        rewrite: (path) => path.replace(/^\/api/, ''),
-        changeOrigin: true
-      }
-    }
-  }
+  proxy: {
+    // ① 商品 + 证据接口 → Spring Boot 4（真实 MySQL，8080）
+    '/api/products': {
+      target: 'http://localhost:8080',
+      changeOrigin: true,
+      rewrite: (path) => path.replace(/^\/api/, ''),
+    },
+    '/api/_meta': {
+      target: 'http://localhost:8080',
+      changeOrigin: true,
+      rewrite: (path) => path.replace(/^\/api/, ''),
+    },
+    // ② 其余老接口（users / orders / …）→ json-server（3000），原样不动
+    '/api': {
+      target: 'http://localhost:3000',
+      rewrite: (path) => path.replace(/^\/api/, ''),
+      changeOrigin: true,
+    },
+  },
+},
 })
